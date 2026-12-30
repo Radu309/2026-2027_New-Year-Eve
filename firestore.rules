@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// Fiecare listă are un cod lung, aleatoriu, aflat în linkul de partajare.
-// Cine are linkul poate citi și modifica lista. Listele nu pot fi enumerate.
+// Codul listei folosite de site este în firebase-config.js.
+// Oricine deschide site-ul poate citi și modifica lista.
 service cloud.firestore {
   match /databases/{database}/documents {
 

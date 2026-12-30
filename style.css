@@ -100,7 +100,7 @@ h1 {
 .filters button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 .filters button:focus-visible { position: relative; z-index: 1; }
 .actions { display: flex; gap: 10px; margin-left: auto; }
-#search, .panel input, .new-cat input {
+#search, .new-cat input {
   min-height: 42px;
   min-width: 0;
   padding: 8px 14px;
@@ -116,9 +116,6 @@ h1 {
 .panel { max-width: 620px; padding: 24px; margin: 12px 0 24px; border-radius: 12px; background: var(--surface); }
 .panel h2 { font: 400 1.5rem/1.2 var(--display); color: var(--gold); }
 .panel p { margin: 10px 0 18px; max-width: 60ch; }
-.panel form { margin-top: 24px; }
-.join { display: flex; gap: 10px; margin-top: 8px; }
-.join input { flex: 1; }
 .empty { padding: 28px 0; color: var(--muted); }
 
 /* Categorii */

@@ -2,7 +2,6 @@
 
 const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/12.8.0/";
 const LOCAL_KEY = "revelion.lista";
-const CODE_KEY = "revelion.cod";
 const MIDNIGHT = new Date(2027, 0, 1);
 const MAX_AMOUNT = 1000000;
 
@@ -312,10 +311,9 @@ function showProblem(err) {
   console.error(err);
   store = null;
   Object.assign(state, { cats: {}, items: {}, ready: false });
-  $("welcome").hidden = true;
   $("problem").hidden = false;
   $("problemText").textContent = err.code === "permission-denied"
-    ? "Firebase a refuzat accesul. Verifică dacă ai publicat regulile din firestore.rules și dacă linkul listei e complet."
+    ? "Firebase a refuzat accesul. Verifică dacă ai publicat regulile din firestore.rules."
     : "Nu s-a putut face legătura cu Firebase. Verifică internetul și valorile din firebase-config.js.";
   setStatus("");
   render();
@@ -491,11 +489,12 @@ $("csv").addEventListener("click", () => {
 });
 
 $("share").addEventListener("click", async () => {
+  const link = location.origin + location.pathname;
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(link);
     toast("Link copiat. Trimite-l celor cu care faci cumpărăturile.");
   } catch {
-    window.prompt("Copiază linkul listei:", location.href);
+    window.prompt("Copiază linkul listei:", link);
   }
 });
 
@@ -519,25 +518,6 @@ function tick() {
 
 /* ---------- Pornire ---------- */
 
-function codeFrom(text) {
-  const m = text.trim().match(/(?:^|lista=)([A-Za-z0-9]{20,40})$/);
-  return m && m[1];
-}
-
-function remember(code) {
-  try { localStorage.setItem(CODE_KEY, code); } catch { /* linkul rămâne în bara de adrese */ }
-}
-
-function openShared(connection, code) {
-  remember(code);
-  history.replaceState(null, "", "#lista=" + code);
-  $("welcome").hidden = true;
-  $("share").hidden = false;
-  store = sharedStore(connection, code);
-  setStatus("Se conectează…");
-  render();
-}
-
 async function start() {
   tick();
   $("retry").addEventListener("click", () => location.reload());
@@ -548,38 +528,15 @@ async function start() {
     return render();
   }
 
-  render();
   setStatus("Se conectează…");
-  let connection;
+  render();
   try {
-    connection = await connect();
+    store = sharedStore(await connect(), window.LIST_CODE);
   } catch (err) {
     return showProblem(err);
   }
-
-  window.addEventListener("hashchange", () => { if (codeFrom(location.hash)) location.reload(); });
-
-  let saved = null;
-  try { saved = localStorage.getItem(CODE_KEY); } catch { /* fără stocare locală */ }
-  const code = codeFrom(location.hash) || codeFrom(saved || "");
-  if (code) return openShared(connection, code);
-
-  setStatus("");
-  $("welcome").hidden = false;
-  $("createList").addEventListener("click", () => {
-    const data = readLocal() || seedData();
-    openShared(connection, newId(24));
-    write([
-      ...Object.entries(data.cats).map(([id, set]) => ({ kind: "cats", id, set })),
-      ...Object.entries(data.items).map(([id, set]) => ({ kind: "items", id, set })),
-    ]);
-  });
-  $("joinForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const joined = codeFrom($("joinCode").value);
-    if (joined) openShared(connection, joined);
-    else reject($("joinCode"), "Linkul nu pare complet. Copiază-l din nou, cu tot cu partea de după #.");
-  });
+  $("share").hidden = false;
+  render();
 }
 
 start();

@@ -32,10 +32,9 @@ Valorile acestea sunt publice prin natura lor, deci pot sta într-un repository 
 
 ## 3. Trimite lista prietenilor
 
-1. Deschide site-ul publicat și apasă **Creează lista comună**. Fă asta o singură dată.
-2. Apasă **Copiază linkul listei** și trimite linkul celorlalți.
+Trimite adresa site-ului. Toți cei care o deschid văd și modifică aceeași listă, fără cont și fără cod.
 
-Oricine are linkul poate vedea și modifica lista, așa că nu îl pune public. Nu pune linkul nici în repository.
+Oricine găsește adresa poate modifica lista, așa că trimite-o doar celor care au nevoie de ea.
 
 ## Bine de știut
 
@@ -43,4 +42,4 @@ Oricine are linkul poate vedea și modifica lista, așa că nu îl pune public. 
 - Poți scrie `4 caserole` direct la cantitate; numărul și unitatea se separă singure.
 - La cantitate și preț, Enter trece la produsul următor, iar Escape renunță la modificare.
 - Fișierul CSV se deschide în Excel sau Google Sheets.
-- `seed.js` conține lista inițială. Contează doar la prima deschidere sau la crearea listei comune.
+- `seed.js` conține lista inițială. Este folosită doar în modul fără Firebase; lista comună se află în Firestore.

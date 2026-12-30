@@ -14,3 +14,6 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "1070839310543",
   appId: "1:1070839310543:web:36a8cff4518e0de40fafba",
 };
+
+// Lista pe care o deschide site-ul. Alt cod (20-40 de litere și cifre) înseamnă altă listă, goală.
+window.LIST_CODE = "revelion2027listacomuna";
