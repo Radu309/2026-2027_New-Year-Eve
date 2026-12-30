@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Fiecare listă are un cod lung, aleatoriu, aflat în linkul de partajare.
+// Cine are linkul poate citi și modifica lista. Listele nu pot fi enumerate.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validList(listId) {
+      return listId.size() >= 20 && listId.size() <= 40;
+    }
+
+    function amount(v) {
+      return v == null || (v is number && v >= 0 && v <= 1000000);
+    }
+
+    match /lists/{listId}/categories/{id} {
+      allow read, delete: if validList(listId);
+      allow create, update: if validList(listId)
+        && request.resource.data.keys().hasOnly(['name', 'order'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.order is number;
+    }
+
+    match /lists/{listId}/items/{id} {
+      allow read, delete: if validList(listId);
+      allow create, update: if validList(listId)
+        && request.resource.data.keys().hasOnly(
+             ['category', 'name', 'qty', 'unit', 'price', 'bought', 'order'])
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 40
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && amount(request.resource.data.qty)
+        && request.resource.data.unit is string
+        && request.resource.data.unit.size() <= 60
+        && amount(request.resource.data.price)
+        && request.resource.data.bought is bool
+        && request.resource.data.order is number;
+    }
+  }
+}

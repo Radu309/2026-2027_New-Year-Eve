@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1a17">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Lista de Revelion</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M10 2h12l-1.5 13a4.5 4.5 0 0 1-9 0z' fill='%23e3bd6a'/><path d='M16 19v9m-5 1h10' stroke='%23e3bd6a' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Figtree:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-text">
+    <h1>Lista de Revelion</h1>
+    <div class="countdown" id="countdown" role="timer">
+      <span><b data-t="d">0</b><i data-l="d">zile</i></span>
+      <span><b data-t="h">00</b><i data-l="h">ore</i></span>
+      <span><b data-t="m">00</b><i data-l="m">minute</i></span>
+      <span><b data-t="s">00</b><i data-l="s">secunde</i></span>
+    </div>
+    <p class="countdown-note" id="countdownNote">până la 2027</p>
+  </div>
+
+  <div class="tally">
+    <svg class="flute" viewBox="0 0 80 200" aria-hidden="true">
+      <defs>
+        <clipPath id="bowl"><path d="M19 8 H61 L56 104 Q54 126 40 126 Q26 126 24 104 Z"/></clipPath>
+        <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7e2a0"/><stop offset="1" stop-color="#d59f3f"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#bowl)">
+        <g id="liquid" class="liquid">
+          <rect x="10" y="14" width="60" height="120" fill="url(#wine)"/>
+          <g class="bubbles" fill="#fff8e0">
+            <circle cx="34" cy="122" r="1.8"/><circle cx="41" cy="122" r="1.3"/>
+            <circle cx="46" cy="122" r="1.9"/><circle cx="38" cy="122" r="1.1"/>
+          </g>
+        </g>
+      </g>
+      <path class="glass" d="M19 8 H61 L56 104 Q54 126 40 126 Q26 126 24 104 Z M40 126 V184 M20 188 Q40 180 60 188"/>
+    </svg>
+    <dl>
+      <div class="main"><dt>Rămas de plătit</dt><dd id="sumLeft">0,00 lei</dd></div>
+      <div><dt>Cumpărat deja</dt><dd id="sumBought">0,00 lei</dd></div>
+      <div><dt>Total estimat</dt><dd id="sumAll">0,00 lei</dd></div>
+      <div><dt>Produse bifate</dt><dd id="countBought">0 din 0</dd></div>
+    </dl>
+    <p class="tally-note" id="noPrice"></p>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <div class="filters" role="group" aria-label="Filtrează produsele">
+    <button type="button" data-filter="all" aria-pressed="true">Toate</button>
+    <button type="button" data-filter="todo" aria-pressed="false">De cumpărat</button>
+    <button type="button" data-filter="done" aria-pressed="false">Cumpărate</button>
+  </div>
+  <input type="search" id="search" placeholder="Caută un produs" aria-label="Caută un produs">
+  <div class="actions">
+    <button type="button" id="share" hidden>Copiază linkul listei</button>
+    <button type="button" id="csv">Descarcă CSV</button>
+  </div>
+</div>
+
+<main>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="panel" id="welcome" hidden>
+    <h2>Începe o listă comună</h2>
+    <p>Creezi lista o singură dată, apoi trimiți linkul celorlalți. Oricine are linkul poate vedea și modifica lista.</p>
+    <button type="button" class="primary" id="createList">Creează lista comună</button>
+    <form id="joinForm">
+      <label for="joinCode">Ai primit deja un link? Lipește-l aici:</label>
+      <div class="join"><input id="joinCode" autocomplete="off" required><button>Deschide lista</button></div>
+    </form>
+  </section>
+
+  <section class="panel" id="problem" hidden>
+    <h2>Lista nu s-a putut deschide</h2>
+    <p id="problemText"></p>
+    <button type="button" class="primary" id="retry">Încearcă din nou</button>
+  </section>
+
+  <p class="empty" id="empty" hidden></p>
+  <div class="cards" id="cards"></div>
+
+  <form class="new-cat" id="newCat">
+    <input name="name" maxlength="60" placeholder="Numele categoriei" aria-label="Numele categoriei noi" autocomplete="off" required>
+    <button>Adaugă categoria</button>
+  </form>
+</main>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span></span><button type="button" hidden>Anulează</button>
+</div>
+
+<datalist id="units">
+  <option value="buc"><option value="kg"><option value="g"><option value="l"><option value="ml">
+  <option value="sticle"><option value="pachete"><option value="caserole"><option value="baxuri"><option value="borcane">
+</datalist>
+
+<template id="cardTpl">
+  <section class="card">
+    <header>
+      <h2><input class="cat-name" maxlength="60" aria-label="Numele categoriei" autocomplete="off"></h2>
+      <span class="cat-sum"></span>
+      <button type="button" class="del cat-del"></button>
+    </header>
+    <div class="cols" aria-hidden="true"><span></span><span>Produs</span><span>Cantitate</span><span>Unitate</span><span>Preț unitar</span><span>Total</span><span></span></div>
+    <ul></ul>
+    <form class="add">
+      <input name="name" maxlength="200" placeholder="Adaugă un produs" aria-label="Produs nou" autocomplete="off" required>
+      <input name="qty" placeholder="Cant." aria-label="Cantitate" inputmode="decimal" autocomplete="off">
+      <input name="unit" maxlength="60" placeholder="Unitate" aria-label="Unitate" list="units" autocomplete="off">
+      <input name="price" placeholder="Preț" aria-label="Preț unitar în lei" inputmode="decimal" autocomplete="off">
+      <button>Adaugă</button>
+    </form>
+  </section>
+</template>
+
+<template id="rowTpl">
+  <li class="row">
+    <label class="check"><input type="checkbox" data-f="bought"></label>
+    <textarea data-f="name" rows="1" maxlength="200" enterkeyhint="done" aria-label="Numele produsului"></textarea>
+    <input data-f="qty" inputmode="decimal" enterkeyhint="next" placeholder="Cant." autocomplete="off">
+    <input data-f="unit" maxlength="60" list="units" enterkeyhint="done" placeholder="unitate" autocomplete="off">
+    <span class="price"><input data-f="price" inputmode="decimal" enterkeyhint="next" placeholder="Preț" autocomplete="off"><small></small></span>
+    <output class="total"></output>
+    <button type="button" class="del"></button>
+  </li>
+</template>
+
+<script src="firebase-config.js"></script>
+<script src="seed.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
